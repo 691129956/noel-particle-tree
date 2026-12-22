@@ -267,7 +267,10 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<audio id="soundtrack" src="soundtrack.mp3" preload="auto" loop></audio>
+<audio id="soundtrack" preload="metadata" loop>
+  <source src="soundtrack.m4a" type="audio/mp4">
+  <source src="soundtrack.mp3" type="audio/mpeg">
+</audio>
 <button id="sound-toggle" type="button">开启声音</button>
 <div class="stage">
 

@@ -282,7 +282,7 @@
       if (previewAudioUrl) URL.revokeObjectURL(previewAudioUrl);
       previewAudioFile = file;
       previewAudioUrl = file ? URL.createObjectURL(file) : undefined;
-      previewAudio.src = previewAudioUrl || 'soundtrack.mp3';
+      previewAudio.src = previewAudioUrl || 'soundtrack.m4a';
     }
     previewAudio.currentTime = 0;
     previewAudio.play().catch(() => {});

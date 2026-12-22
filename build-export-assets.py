@@ -21,7 +21,7 @@ assets = {
     "scene": scene,
     "scripts": {path: (root / path).read_text(encoding="utf-8") for path in paths},
     "notices": {script: (root / notice).read_text(encoding="utf-8") for script, notice in notices},
-    "audio": "data:audio/mpeg;base64," + base64.b64encode((root / "soundtrack.mp3").read_bytes()).decode("ascii"),
+    "audio": "data:audio/mp4;base64," + base64.b64encode((root / "soundtrack.m4a").read_bytes()).decode("ascii"),
 }
 output = root / "editor-assets.js"
 output.write_text(
