@@ -39,14 +39,19 @@
     audio.play().catch(update);
   }
 
+  // 用户主动点了「静音」之后，就再也不自动放，尊重他的选择
+  let userMuted = false;
+
   button.addEventListener('click', () => {
     if (!audio.paused && !audio.muted) {
+      userMuted = true;
       if (audioCtx) {
         audio.pause();
       } else {
         audio.muted = true;
       }
     } else {
+      userMuted = false;
       audio.muted = false;
       startMusic();
     }
@@ -113,7 +118,19 @@
   window.addEventListener('pagehide', () => listeners.abort(), { once: true });
   update();
   if (!sharedAudio) {
+    // 默认开启背景音乐：先尝试自动播放，被浏览器策略挡下就等第一次触摸/按键接着放
     audio.autoplay = true;
     startMusic();
+    const unlock = () => {
+      if (userMuted || (!audio.paused && !audio.muted)) return;
+      audio.muted = false;
+      startMusic();
+    };
+    for (const ev of ['pointerdown', 'touchstart', 'keydown']) {
+      document.addEventListener(ev, unlock, { passive: true, signal: listeners.signal });
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) unlock();
+    }, { signal: listeners.signal });
   }
 })();
