@@ -210,6 +210,8 @@
       }
       copy.append(element);
     }
+    const region = copy.closest('.wish-panel');
+    if (region) region.removeAttribute('aria-hidden');
   }
 
   function scriptText(source) {

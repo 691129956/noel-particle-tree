@@ -110,6 +110,7 @@
     transition:opacity .72s ease;
   }
   .wish-panel.revealed{opacity:1;visibility:visible;}
+  .wish-panel[aria-hidden="true"]{display:none;}
   .poem-window{
     height:clamp(220px,44vh,386px);
     overflow:hidden;
@@ -319,25 +320,10 @@
     <canvas id="scene" role="img" aria-label="3D 粒子圣诞树"></canvas>
   </section>
 
-  <section class="wish-panel" aria-label="圣诞诗">
+  <section class="wish-panel" aria-hidden="true" aria-label="圣诞诗">
     <div class="poem-window" tabindex="0">
       <div class="poem-track" id="poem-track">
-        <div class="poem-copy">
-          <p class="wish-to">TO：亲爱的你</p>
-          <p class="wish-salute">圣诞快乐！</p>
-          <p>雪落下来，街声就轻了。<br>
-            玻璃窗上，一盏灯亮得很慢。<br>
-            我把来不及说的话留在灯下，<br>
-            等你路过，等你看见。</p>
-          <p>愿爱与好运在同一条路上，<br>
-            趁晚风还轻，走到你身边。<br>
-            若明天又遇见猜不透的天气，<br>
-            归家的窗，愿还亮着一点暖。</p>
-          <p>愿难捱的夜比想象中短，<br>
-            愿眉目舒展，顺问冬安。<br>
-            这个冬天还有许多未知，<br>
-            而我们，平安就好。</p>
-        </div>
+        <div class="poem-copy"></div>
       </div>
     </div>
   </section>

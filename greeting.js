@@ -385,25 +385,27 @@
     paintTo(written);
   }
 
-  const original = poem.firstElementChild;
-  const echo = original.cloneNode(true);
-  echo.setAttribute('aria-hidden', 'true');
-  poem.append(echo);
-  new ResizeObserver(() => {
-    poem.style.setProperty('--poem-duration', (original.offsetHeight / 13) + 's');
-  }).observe(original);
+    if (poem && poem.firstElementChild) {
+    const original = poem.firstElementChild;
+    const echo = original.cloneNode(true);
+    echo.setAttribute('aria-hidden', 'true');
+    poem.append(echo);
+    new ResizeObserver(() => {
+      poem.style.setProperty('--poem-duration', (original.offsetHeight / 13) + 's');
+    }).observe(original);
+  }
   new ResizeObserver(resizeInk).observe(canvas);
   resizeInk();
 
   function revealPoem() {
     canvas.dataset.writing = 'complete';
-    panel.classList.add('revealed');
+    if (panel) panel.classList.add('revealed');
   }
 
   document.addEventListener('noel:tree-ready', event => {
     let start = event.detail;
     canvas.dataset.writing = 'active';
-    panel.classList.add('tree-ready');
+    if (panel) panel.classList.add('tree-ready');
     function write(now) {
       start ??= now;
       const time = Math.min(1, (now - start) / duration);
