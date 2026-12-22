@@ -7,10 +7,6 @@
   const poem = document.getElementById('poem-text');
   const template = document.getElementById('tree-template');
   const themes = document.getElementById('tree-themes');
-  const silverOptions = document.getElementById('silver-options');
-  const silverTheme = document.getElementById('silver-theme');
-  const fireworksOptions = document.getElementById('fireworks-options');
-  const fireworksTheme = document.getElementById('fireworks-theme');
   const photoFile = document.getElementById('photo-file');
   const photoList = document.getElementById('photo-list');
   const photoCount = document.getElementById('photo-count');
@@ -48,9 +44,8 @@
   hidePanel.addEventListener('click', () => setPanel(false));
 
   function showTemplateOptions() {
-    themes.hidden = themes.disabled = template.value !== 'heart';
-    silverOptions.hidden = template.value !== 'silver';
-    fireworksOptions.hidden = template.value !== 'fireworks';
+    // 模板只保留「礼盒与爱心」，配色面板常显
+    themes.hidden = themes.disabled = false;
     updateActionButtons();
   }
 
@@ -318,12 +313,11 @@
 
   async function apply(action) {
     if (previewButton.disabled || !form.reportValidity()) return;
-    const isSilver = template.value === 'silver';
     const settings = {
       greeting: greeting.value.trim(),
       poem: poem.value.replace(/\r\n?/gu, '\n'),
       template: template.value,
-      theme: isSilver ? silverTheme.value : template.value === 'fireworks' ? fireworksTheme.value : form.elements['tree-theme'].value,
+      theme: form.elements['tree-theme'].value,
       photos: photos.map(({ src, aspect }) => ({ src, aspect })),
       mode: musicMode.value
     };
