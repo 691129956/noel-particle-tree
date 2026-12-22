@@ -381,17 +381,16 @@
       const g = classify(lm);
       const gs = g.fist ? 'fist' : g.open ? 'open' : g.peace ? 'peace' : 'idle';
       if (gs === lastGesture) streak++; else { lastGesture = gs; streak = 1; }
-      if (treeReady && streak >= 2) {
+      // 特写打开期间，手势动作全部忽略（退出只走点击 / ✕）
+      if (treeReady && streak >= 2 && !spotOn) {
         if (gs === 'idle') lastActed = '';
         if (gs !== lastActed) {
           if (gs === 'fist') {
             lastActed = 'fist';
-            closeSpot();
             noelInput.setScatter(0);
             noelInput.setGestureTimeline(GATHER_TL); noelInput.setZoom(1); focusZoom = false;
           } else if (gs === 'open') {
             lastActed = 'open';
-            closeSpot();
             noelInput.setScatter(1);
             noelInput.setZoom(1); focusZoom = false;
           } else if (gs === 'peace') {
