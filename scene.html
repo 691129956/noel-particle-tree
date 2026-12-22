@@ -200,17 +200,6 @@
   @media (orientation:portrait) and (prefers-reduced-motion:reduce){
     .poem-window{touch-action:pan-y;overscroll-behavior:contain;}
   }
-  /* ===== 手势交互 HUD ===== */
-  #gesture-hud{
-    position:fixed; z-index:3;
-    left:max(14px,env(safe-area-inset-left)); top:max(14px,env(safe-area-inset-top));
-    padding:10px 13px; border:1px solid #c68da75c; border-radius:10px;
-    background:#171019a8; backdrop-filter:blur(8px);
-    font-size:12px; line-height:1.65; color:var(--pink-soft);
-    max-width:min(260px,54vw); pointer-events:none;
-  }
-  #gesture-hud .gh-title{font-size:13px; letter-spacing:.14em; color:var(--pink); margin-bottom:3px;}
-  #gesture-hud b{color:var(--white); font-weight:600;}
   #cam-box{
     position:fixed; z-index:3;
     right:max(14px,env(safe-area-inset-right));
@@ -280,10 +269,6 @@
 <script src="silver.js"></script>
 <script src="fireworks.js"></script>
 <script src="tree.js"></script>
-<div id="gesture-hud">
-  <div class="gh-title">手势圣诞树</div>
-  <div id="gesture-status-text">正在加载手势模型…</div>
-</div>
 <div id="cam-box">
   <video id="video" playsinline muted></video>
   <canvas id="overlay" width="320" height="180"></canvas>
