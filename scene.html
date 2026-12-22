@@ -218,6 +218,40 @@
     background:#171019bd; color:var(--pink-soft); font-size:18px; cursor:pointer;
   }
   #cam-toggle:hover{border-color:var(--pink-soft);}
+
+  /* ===== 照片特写：剪刀手轮播 ===== */
+  #photo-spot{
+    position:fixed; inset:0; z-index:6;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at center,#0b0710e6 0%,#07070cf2 64%,#07070cf8 100%);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .45s ease, visibility .45s ease;
+    cursor:pointer;
+  }
+  #photo-spot.on{opacity:1; visibility:visible; pointer-events:auto;}
+  #photo-spot .spot-card{
+    position:relative;
+    padding:14px 14px 44px;
+    background:linear-gradient(160deg,#fffdf8,#f2e4cf);
+    border-radius:6px;
+    box-shadow:0 22px 70px #000000cc, 0 0 0 1px #c39b6355;
+    transform:scale(.84) rotate(-1.4deg);
+    transition:transform .5s cubic-bezier(.2,.9,.25,1);
+  }
+  #photo-spot.on .spot-card{transform:scale(1) rotate(-1.4deg);}
+  #photo-spot img{
+    display:block; max-width:min(76vw,520px); max-height:min(62vh,520px);
+    object-fit:contain; border-radius:2px; background:#0d0a11;
+  }
+  #photo-spot .spot-count{
+    position:absolute; left:0; right:0; bottom:13px;
+    text-align:center; font-size:12px; letter-spacing:.24em; color:#8d6f4d;
+  }
+  #photo-spot .spot-hint{
+    position:absolute; left:0; right:0;
+    bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));
+    text-align:center; font-size:12px; letter-spacing:.2em; color:#e6c8d9a8;
+  }
 </style>
 </head>
 <body>
@@ -272,6 +306,13 @@
   <canvas id="overlay" width="320" height="180"></canvas>
 </div>
 <button id="cam-toggle" type="button" title="显示/隐藏摄像头">📷</button>
+<div id="photo-spot" aria-hidden="true">
+  <div class="spot-card">
+    <img id="photo-spot-img" alt="挂在圣诞树上的照片">
+    <span class="spot-count" id="photo-spot-count"></span>
+  </div>
+  <p class="spot-hint">剪刀手 / 点击 返回</p>
+</div>
 
 <script src="music.js"></script>
 <script>
@@ -330,15 +371,22 @@
       if (gs === lastGesture) streak++; else { lastGesture = gs; streak = 1; }
       if (treeReady && streak >= 2) {
         if (gs === 'fist') {
+          closeSpot();
           noelInput.setScatter(0);
           noelInput.setGestureTimeline(GATHER_TL); noelInput.setZoom(1); focusZoom = false;
         } else if (gs === 'open') {
+          closeSpot();
           noelInput.setScatter(1);
           noelInput.setZoom(1); focusZoom = false;
         } else if (gs === 'peace' && cooldown <= 0) {
-          focusZoom = !focusZoom;
-          noelInput.setZoom(focusZoom ? 1.32 : 1);
           cooldown = 1.2;
+          if (spotPhotos.length) {
+            if (spotOn) closeSpot();
+            else { focusZoom = false; noelInput.setZoom(1); openSpot(); }
+          } else {
+            focusZoom = !focusZoom;
+            noelInput.setZoom(focusZoom ? 1.32 : 1);
+          }
         }
       }
       noelInput.setYaw((g.palmX - 0.5) * Math.PI * 1.4);
@@ -346,7 +394,7 @@
       octx.fillStyle = '#ffc2da';
       lm.forEach(p => { octx.beginPath(); octx.arc((1 - p.x) * 320, p.y * 180, 2.6, 0, Math.PI * 2); octx.fill(); });
       setStatus(g.fist ? '握拳 → <b>聚合成圣诞树</b>' : g.open ? '张手 → <b>散成星河</b>'
-        : g.peace ? '剪刀手 → <b>聚焦照片</b>' : '手掌 <b>旋转</b>');
+        : g.peace ? (spotPhotos.length ? '剪刀手 → <b>照片特写</b>' : '剪刀手 → <b>聚焦</b>') : '手掌 <b>旋转</b>');
     } else {
       lastGesture = ''; streak = 0;
       if (handSeenAt && performance.now() - handSeenAt > 2000) noelInput.setGestureActive(false);
@@ -391,6 +439,46 @@
       setStatus('手势模型加载失败，可用鼠标拖动旋转');
     }
   }
+
+
+  // ===== 照片特写：树上有照片时，剪刀手放大并逐张轮播 =====
+  const spot = $('photo-spot');
+  const spotImg = $('photo-spot-img');
+  const spotCount = $('photo-spot-count');
+  const spotPhotos = (typeof noelPhotoFrames !== 'undefined' && noelPhotoFrames
+    && Array.isArray(noelPhotoFrames.photos)) ? noelPhotoFrames.photos : [];
+  const SPOT_INTERVAL = 3200;   // 每张停留时长
+  let spotIndex = 0, spotTimer = 0, spotOn = false;
+  for (const p of spotPhotos) { const pre = new Image(); pre.src = p.src; }
+
+  function renderSpot() {
+    if (!spotPhotos.length) return;
+    const i = spotIndex % spotPhotos.length;
+    spotImg.src = spotPhotos[i].src;
+    spotCount.textContent = (i + 1) + ' / ' + spotPhotos.length;
+  }
+  function openSpot() {
+    if (!spotPhotos.length) return false;
+    spotOn = true; spotIndex = 0;
+    renderSpot();
+    spot.classList.add('on');
+    spot.setAttribute('aria-hidden', 'false');
+    clearInterval(spotTimer);
+    spotTimer = setInterval(() => { spotIndex++; renderSpot(); }, SPOT_INTERVAL);
+    return true;
+  }
+  function closeSpot() {
+    if (!spotOn) return;
+    spotOn = false;
+    clearInterval(spotTimer); spotTimer = 0;
+    spot.classList.remove('on');
+    spot.setAttribute('aria-hidden', 'true');
+  }
+  if (spot) spot.addEventListener('click', closeSpot);
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeSpot(); });
+  // 便于自检/外部调用
+  window.noelPhotoSpot = { open: openSpot, close: closeSpot, count: () => spotPhotos.length,
+    get on() { return spotOn; } };
 
   async function loop() {
     cooldown = Math.max(0, cooldown - 0.05);
