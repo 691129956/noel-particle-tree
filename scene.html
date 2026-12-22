@@ -231,7 +231,7 @@
   #photo-spot.on{opacity:1; visibility:visible; pointer-events:auto;}
   #photo-spot .spot-card{
     position:relative;
-    padding:7px 7px 26px;
+    padding:10px 10px 32px;
     background:linear-gradient(160deg,#fffdf8,#f2e4cf);
     border-radius:6px;
     box-shadow:0 22px 70px #000000cc, 0 0 0 1px #c39b6355;
@@ -240,7 +240,7 @@
   }
   #photo-spot.on .spot-card{transform:scale(1) rotate(-1.4deg);}
   #photo-spot img{
-    display:block; max-width:min(46vw,236px); max-height:min(28vh,236px);
+    display:block; max-width:min(64vw,360px); max-height:min(42vh,360px);
     object-fit:contain; border-radius:2px; background:#0d0a11;
   }
   #photo-spot .spot-count{
@@ -248,18 +248,6 @@
     text-align:center; font-size:11px; letter-spacing:.24em; color:#8d6f4d;
   }
   #photo-spot .spot-card{touch-action:pan-y;}
-  #photo-spot .spot-nav{
-    position:absolute; top:50%; transform:translateY(-50%);
-    width:38px; height:38px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    border:1px solid #c9a87a66; background:#fffdf8dd; color:#8d6f4d;
-    font-size:22px; line-height:1; cursor:pointer; padding:0;
-    opacity:.85; transition:background .2s ease, transform .2s ease, opacity .2s ease;
-  }
-  #photo-spot .spot-nav:hover{background:#fff; opacity:1;}
-  #photo-spot .spot-nav:active{transform:translateY(-50%) scale(.93);}
-  #photo-spot .spot-prev{left:-52px;}
-  #photo-spot .spot-next{right:-52px;}
   #photo-spot .spot-close{
     position:absolute; top:-14px; right:-14px;
     width:30px; height:30px; border-radius:50%; padding:0;
@@ -267,13 +255,7 @@
     font-size:13px; line-height:1; cursor:pointer;
   }
   #photo-spot .spot-close:hover{background:#fff;}
-  #photo-spot.single .spot-nav,
   #photo-spot.single .spot-close{display:none;}
-  @media (max-width:560px){
-    #photo-spot .spot-prev{left:5px;}
-    #photo-spot .spot-next{right:5px;}
-    #photo-spot .spot-nav{background:#fffdf8ee;}
-  }
 
   #photo-spot .spot-hint{
     position:absolute; left:0; right:0;
@@ -337,9 +319,7 @@
 <div id="photo-spot" aria-hidden="true">
   <div class="spot-card">
     <button class="spot-close" id="photo-spot-close" type="button" aria-label="退出照片特写">✕</button>
-    <button class="spot-nav spot-prev" id="photo-spot-prev" type="button" aria-label="上一张">‹</button>
     <img id="photo-spot-img" alt="挂在圣诞树上的照片">
-    <button class="spot-nav spot-next" id="photo-spot-next" type="button" aria-label="下一张">›</button>
     <span class="spot-count" id="photo-spot-count"></span>
   </div>
   <p class="spot-hint">左右滑动切换 · 点空白处退出</p>
@@ -527,9 +507,7 @@
   if (spot) spot.addEventListener('click', e => {
     if (!e.target.closest('.spot-card')) closeSpot();
   });
-  const spotPrev = $('photo-spot-prev'), spotNext = $('photo-spot-next'), spotClose = $('photo-spot-close');
-  if (spotPrev) spotPrev.addEventListener('click', e => { e.stopPropagation(); stepSpot(-1); });
-  if (spotNext) spotNext.addEventListener('click', e => { e.stopPropagation(); stepSpot(1); });
+  const spotClose = $('photo-spot-close');
   if (spotClose) spotClose.addEventListener('click', e => { e.stopPropagation(); closeSpot(); });
 
   // 手机左右滑
@@ -571,7 +549,7 @@
   if (camToggle) camToggle.onclick = () => {
     const box = $('cam-box');
     const hidden = box.classList.toggle('hidden');
-    camToggle.textContent = hidden ? '\U0001f4f7' : '\U0001f4f9';
+    camToggle.textContent = hidden ? '📷' : '📹';
     if (hidden) noelInput.setGestureActive(false);
   };
   // 主场景渲染完成后再懒加载手势；失败也不影响画面
