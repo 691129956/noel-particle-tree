@@ -1605,8 +1605,14 @@
   let introLast = 0;
   let scatterLast = 0;
   let greetingStarted = false;
+  let firstFrameSent = false;
   function frame(now) {
     start ??= now;
+    if (!firstFrameSent) {
+      firstFrameSent = true;
+      window.__noelFrameStarted = true;
+      document.dispatchEvent(new Event('noel:first-frame'));
+    }
     noelInput.update(now);
     motion.value = reducedMotion.matches ? 0 : 1;
     clock.value = motion.value ? (now - start) / 1000 : 0;
