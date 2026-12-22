@@ -231,6 +231,7 @@
   #photo-spot.on{opacity:1; visibility:visible; pointer-events:auto;}
   #photo-spot .spot-card{
     position:relative;
+    width:min(335px,92vw);
     padding:10px 10px 32px;
     background:linear-gradient(160deg,#fffdf8,#f2e4cf);
     border-radius:6px;
@@ -240,8 +241,8 @@
   }
   #photo-spot.on .spot-card{transform:scale(1) rotate(-1.4deg);}
   #photo-spot img{
-    display:block; max-width:min(64vw,360px); max-height:min(42vh,360px);
-    object-fit:contain; border-radius:2px; background:#0d0a11;
+    display:block; width:100%; height:min(311px,44vh);
+    object-fit:cover; border-radius:2px; background:#f7ecdc;
   }
   #photo-spot .spot-count{
     position:absolute; left:0; right:0; bottom:10px;
