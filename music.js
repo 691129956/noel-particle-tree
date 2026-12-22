@@ -70,6 +70,46 @@
     }
     button.textContent = '音乐不可用';
   }, { signal: listeners.signal });
+  // 系统抢占 iOS 音频会话（来电、通知、锁屏）后，回到前台要主动恢复
+  function keepSessionAlive() {
+    if (audioCtx && audioCtx.state === 'suspended' && !audio.paused) audioCtx.resume();
+  }
+  for (const ev of ['waiting', 'stalled', 'playing', 'canplay']) {
+    audio.addEventListener(ev, keepSessionAlive, { signal: listeners.signal });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      keepSessionAlive();
+      if (!audio.paused && !audio.muted) audio.play().catch(() => {});
+    }
+  }, { signal: listeners.signal });
+
+  // 播放指针停滞超过 3.5s（网络断了 / 缓冲空了 / 会话被挂）时自愈：恢复会话、
+  // 必要时重新加载并回到原进度，再续播。
+  let lastCt = 0;
+  let lastAt = Date.now();
+  const watchdog = setInterval(() => {
+    if (audio.paused || audio.muted) {
+      lastCt = audio.currentTime;
+      lastAt = Date.now();
+      return;
+    }
+    if (audio.currentTime > lastCt + 0.01) {
+      lastCt = audio.currentTime;
+      lastAt = Date.now();
+      return;
+    }
+    if (Date.now() - lastAt < 3500) return;
+    lastAt = Date.now();
+    keepSessionAlive();
+    if (audio.readyState < 3) {
+      audio.load();
+      try { audio.currentTime = lastCt; } catch (err) {}
+    }
+    audio.play().catch(() => {});
+  }, 1500);
+  listeners.signal.addEventListener('abort', () => clearInterval(watchdog));
+
   window.addEventListener('pagehide', () => listeners.abort(), { once: true });
   update();
   if (!sharedAudio) {
