@@ -398,9 +398,8 @@
             lastActed = 'peace';
             cooldown = 1.2;
             if (spotPhotos.length) {
-              // 一次剪刀手即开始轮播，之后一直转，直到点击画面退出
-              if (spotOn) closeSpot();
-              else { focusZoom = false; noelInput.setZoom(1); openSpot(); }
+              // 剪刀手只负责打开；打开后一直轮播，退出只走点击 / ✕
+              if (!spotOn) { focusZoom = false; noelInput.setZoom(1); openSpot(); }
             } else {
               focusZoom = !focusZoom;
               noelInput.setZoom(focusZoom ? 1.32 : 1);
@@ -451,7 +450,7 @@
         minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
       handsInstance.onResults(onHandResults);
       mode = 'hand';
-      setStatus('把手放进镜头：<b>握拳</b>聚合 · <b>张手</b>散星河 · <b>剪刀手</b>聚焦');
+      setStatus('把手放进镜头：<b>握拳</b>聚合 · <b>张手</b>散星河 · <b>剪刀手</b>看照片');
     } catch (e) {
       console.warn('手势模型加载失败:', e);
       mode = 'demo';
