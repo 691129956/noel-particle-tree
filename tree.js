@@ -16,6 +16,9 @@
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 80);
+  // 张手散开量：0=圣诞树，1=散成星河
+  const scatterUniform = { value: 0 };
+  let scatterCur = 0;
   const target = new THREE.Vector3(0, 2.95, 0);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const TAU = Math.PI * 2;
@@ -304,6 +307,7 @@
     attribute vec3 tint;
     attribute vec4 spec;
     uniform float pixelScale, scale, layer, particleZoom, brushActive;
+    uniform float scatter;
     uniform vec2 screenSize;
     uniform vec3 pink, heart;
     uniform bool festiveTheme;
@@ -617,6 +621,21 @@
         size *= 1.0 + 0.15 * spark + 0.025 * sin(time * 2.4) * motion;
       }
 
+      // —— 张手散星河：球状星云 + 旋臂扭转，任意视角都成立 ——
+      if (scatter > 0.002) {
+        float seed = fract(phase * 7.13 + spec.z * 2.37);
+        float radius = 5.6 * pow(seed, 0.3333);
+        float u = fract(phase * 0.618034 + spec.z * 3.141593);
+        float zz = u * 2.0 - 1.0;
+        float ring = sqrt(max(0.0, 1.0 - zz * zz));
+        float swirl = radius * 0.62;
+        vec3 scattered = vec3(ring * cos(phase + swirl) * radius,
+          zz * 0.72 * radius + 2.85,
+          ring * sin(phase + swirl) * radius);
+        point = mix(point, scattered, scatter);
+        opacity *= mix(1.0, 0.70, scatter);
+        size *= mix(1.0, 0.82, scatter);
+      }
       vec4 view = modelViewMatrix * vec4(point, 1.0);
       if (style > 4.5 && style < 5.5) {
         vec3 flow = mat3(modelViewMatrix) * sprayDirection;
@@ -720,7 +739,7 @@
     geometry.setAttribute('spec', new THREE.BufferAttribute(specs, 4));
     const material = new THREE.ShaderMaterial({
       uniforms: {
-        time: clock, elapsed: intro, scale: pointScale, pixelScale, motion, sceneYaw, screenSize, particleZoom, brush, brushActive,
+        time: clock, elapsed: intro, scale: pointScale, pixelScale, motion, sceneYaw, screenSize, particleZoom, brush, brushActive, scatter: scatterUniform,
         layer: { value: layer }, pink: { value: PINK }, heart: { value: HEART }, themeTint, festiveTheme
       },
       vertexShader,
@@ -1480,7 +1499,8 @@
     const settle = smooth(elapsed, START + 0.88, IMPACT - 0.38);
     const entrance = smooth(elapsed, 0, 0.38);
     gift.visible = entrance > 0.001;
-    gift.scale.setScalar(entrance * THREE.MathUtils.lerp(1, 0.53, settle));
+    gift.scale.setScalar(entrance * THREE.MathUtils.lerp(1, 0.53, settle) * (1 - 0.92 * scatterCur));
+    gift.visible = gift.visible && scatterCur < 0.96;
     lid.rotation.x = -open * 1.82;
     gift.rotation.y = -0.29 - sceneYaw.value;
     wrapping.color.lerpColors(initialWrapping, restingWrapping, settle);
@@ -1583,6 +1603,7 @@
 
   let start;
   let introLast = 0;
+  let scatterLast = 0;
   let greetingStarted = false;
   function frame(now) {
     start ??= now;
@@ -1598,6 +1619,12 @@
       intro.value = motion.value ? clock.value : ready;
     }
     introLast = now;
+    {
+      const dt = scatterLast ? Math.min(0.1, (now - scatterLast) / 1000) : 1 / 60;
+      scatterLast = now;
+      scatterCur += (noelInput.scatterTarget - scatterCur) * (1 - Math.exp(-dt * 2.5));
+      scatterUniform.value = scatterCur;
+    }
     const elapsed = intro.value;
     if (fireworks || Math.abs(appliedZoom - noelInput.zoom) > 0.0001 ||
         Math.abs(appliedPitch - noelInput.pitch) > 0.0001) updateCamera();

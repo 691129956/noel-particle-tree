@@ -34,6 +34,7 @@ const noelInput = (() => {
   let zoom = 1, targetZoom = 1;
   let gestureActive = false;      // 手势接管时忽略鼠标/触摸输入
   let gestureTimeline = null;     // null=跟随原生时钟; 数字=手势目标 elapsed
+  let scatterTarget = 0;          // 0=圣诞树, 1=张手散成星河
   let cursorStrength = 0, hasPointer = false;
   let cursorX = 0, cursorY = 0, goalX = 0, goalY = 0;
   let previous = null;
@@ -242,6 +243,8 @@ const noelInput = (() => {
     setGestureTimeline(v) { gestureTimeline = v; },
     setYaw(v) { targetYaw = v; },
     setPitch(v) { targetPitch = clamp(v, -0.23, 0.37); },
-    setZoom(v) { targetZoom = clamp(v, 0.68, compact.matches ? 1.28 : 1.42); }
+    setZoom(v) { targetZoom = clamp(v, 0.68, compact.matches ? 1.28 : 1.42); },
+    get scatterTarget() { return scatterTarget; },
+    setScatter(v) { scatterTarget = clamp(v, 0, 1); }
   };
 })();
