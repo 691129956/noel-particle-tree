@@ -305,6 +305,7 @@
   const GATHER_TL = 13.0;   // 聚合：完整树定型之后
   let handsInstance = null, lastVideoTime = -1, lastGesture = '', streak = 0;
   let cooldown = 0, focusZoom = false, mode = 'demo', handSeenAt = 0;
+  let treeReady = false;   // 树成形（动画走完）之前，手势动作一律不生效
 
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0)); }
   function classify(lm) {
@@ -329,7 +330,7 @@
       const g = classify(lm);
       const gs = g.fist ? 'fist' : g.open ? 'open' : g.peace ? 'peace' : 'idle';
       if (gs === lastGesture) streak++; else { lastGesture = gs; streak = 1; }
-      if (streak >= 2) {
+      if (treeReady && streak >= 2) {
         if (gs === 'fist') {
           noelInput.setScatter(0);
           noelInput.setGestureTimeline(GATHER_TL); noelInput.setZoom(1); focusZoom = false;
@@ -421,7 +422,12 @@
     }
     initHand();
   }
-  document.addEventListener('noel:tree-ready', () => setTimeout(bootHandOnce, 600), { once: true });
+  document.addEventListener('noel:tree-ready', () => {
+    treeReady = true;
+    setTimeout(bootHandOnce, 600);
+  }, { once: true });
+  // 兜底：万一 ready 事件被提前消费，按最长 ready 时间放开
+  setTimeout(() => { treeReady = true; }, 20000);
   window.addEventListener('load', () => setTimeout(bootHandOnce, 2500), { once: true });
   loop();
 })();
